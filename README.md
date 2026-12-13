@@ -1,27 +1,28 @@
-# Pokédex — React
+# Pokédex — Next.js
 
-A small Pokédex built with React and Vite that lists the first 100 Pokémon, lets you search them by name, and shows a detailed profile when a card is clicked.
+A small Pokédex built with Next.js (App Router) that lists the first 100 Pokémon, lets you search them by name, and shows a detailed profile when a card is clicked.
 
 ## Features
 
-- **Responsive Pokémon grid** — the first 100 Pokémon rendered as cards that adapt automatically to the screen width (no media queries needed).
+- **Server-rendered Pokémon grid** — the first 100 Pokémon are fetched and rendered on the server, then cached for a day (ISR). The browser receives a complete HTML page instead of firing 101 API requests.
+- **Responsive grid** — cards adapt automatically to the screen width (no media queries needed).
 - **Live search bar** — filter the grid by name as you type, with instant in-memory filtering (no extra API calls) and an "empty state" message when nothing matches.
 - **Type-based colors** — each card background is a gradient built from the Pokémon's primary type (fire, water, grass, poison, electric, and all official types), reused for the modal and for tinted ability/move badges.
 - **Hover effects** — cards lift up with a subtle shadow, a glowing type-colored border, and a diagonal "shine" sweep.
 - **Detailed modal view** — click any card to open a profile with the **high-resolution official artwork**, id, name, type badges, **height** and **weight** (converted from decimeters/hectograms to meters/kilograms), **abilities**, full **combat stats** (HP, Attack, Defense, Sp. Atk, Sp. Def, Speed) shown as color-coded glowing bars, and the complete sorted list of **moves**.
-- **Dark / light theme** — a toggle button that follows the system preference (`prefers-color-scheme`) on first load, remembers the manual choice in `localStorage`, and animates the switch via CSS variables. Dark mode uses a true-black background with subtly outlined cards.
-- **Discreet footer & branded title** — a "Pokédex" title using the Bangers retro font with Pokéball-red coloring.
+- **Dark / light theme** — `next-themes` follows the system preference (`prefers-color-scheme`) on first load, remembers the manual choice in `localStorage`, and switches the `.dark` class through CSS variables. Dark mode uses a true-black background with subtly outlined cards.
+- **Discreet footer & branded title** — a "Pokédex" title using the Bangers retro font (self-hosted through `next/font`) with Pokéball-red coloring.
 
 ## Tech Stack
 
 | Technology | Used for |
 |---|---|
-| [React 19](https://react.dev) | UI components, `useState` / `useEffect` data fetching |
-| [Vite](https://vitejs.dev) | Development server and build tooling |
-| [PokeAPI](https://pokeapi.co/) | Pokémon data (sprite, types, stats, abilities) |
-| [PropTypes](https://www.npmjs.com/package/prop-types) | Component prop validation |
-| [ESLint](https://eslint.org) | Code linting |
-| [Tailwind CSS](https://tailwindcss.com) | Utility-first styling (v4, via the Vite plugin) |
+| [Next.js 16](https://nextjs.org) | App Router, Server Components, data caching / ISR |
+| [React 19](https://react.dev) | UI components, `useState` for search and modal state |
+| [PokeAPI](https://pokeapi.co/) | Pokémon data (sprite, types, stats, abilities, moves) |
+| [next-themes](https://github.com/pacocoursey/next-themes) | Dark / light theme without flash or hydration mismatch |
+| [Tailwind CSS](https://tailwindcss.com) | Utility-first styling (v4, via the PostCSS plugin) |
+| [ESLint](https://eslint.org) | Code linting (`eslint-config-next`) |
 
 ## Getting Started
 
@@ -37,49 +38,47 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173 in the browser.
+Open http://localhost:3000 in the browser.
 
 ### Available scripts
 
 | Script | Purpose |
 |---|---|
-| `npm run dev` | Start the Vite development server |
-| `npm run build` | Build the app for production (to `dist/`) |
-| `npm run preview` | Preview the production build locally |
+| `npm run dev` | Start the Next.js development server |
+| `npm run build` | Production build (prerenders `/` with a 1-day revalidation) |
+| `npm run start` | Serve the production build |
 | `npm run lint` | Run ESLint |
 
 ## Project Structure
 
 ```
 src/
+├── app/
+│   ├── globals.css        # Tailwind setup, theme variables (light/dark), custom utilities
+│   ├── layout.jsx         # Root layout: metadata, fonts, theme provider, page wrapper
+│   ├── page.jsx           # Server Component: fetches the 100 Pokémon, renders the shell
+│   └── error.jsx          # Error boundary with a retry button
 ├── components/
+│   ├── PokemonBrowser.jsx # Client component: search term, grid, selected Pokémon
 │   ├── PokemonCard.jsx    # Single card: sprite, id, name, type badges, click handler
-│   ├── PokemonList.jsx    # Grid of N cards (default 50, page renders 100) + live search filtering
 │   ├── PokemonModal.jsx   # Detailed profile shown above the grid
 │   ├── SearchBar.jsx      # Search input, reports its value on every change
 │   └── ThemeToggle.jsx    # Dark/light toggle button
 ├── data/
 │   └── types.js           # Official type→color mapping (drives card/modal gradients & badges)
-├── hooks/
-│   └── usePokemon.js      # Custom hook that fetches the Pokémon list once
-├── pages/
-│   └── Pokedex.jsx        # Main page: owns selectedPokemon state, modal & theme logic
 ├── services/
-│   └── pokeApi.js         # All PokeAPI fetch helpers
-├── utils/
-│   └── capitalize.js      # Capitalizes strings ("bulbasaur" → "Bulbasaur")
-├── App.jsx                # Root component, renders <Pokedex />
-├── main.jsx               # Vite/React entry point
-└── index.css              # Tailwind setup, theme variables (light/dark), custom utilities
+│   └── pokeApi.js         # All PokeAPI fetch helpers + cache policy
+└── utils/
+    └── capitalize.js      # Capitalizes strings ("bulbasaur" → "Bulbasaur")
 ```
 
 ## How the data flows
 
-1. `Pokedex` (page) keeps a `selectedPokemon` state (`null` by default) and a `dark` theme state.
-2. `PokemonList` renders 100 `PokemonCard` components, each fetching its own Pokémon from the PokeAPI with `useEffect`.
-3. The search term lives in `PokemonList` ("lifting state up"): the grid filters the already-loaded list in memory, no new API call per keystroke.
-4. Clicking a card calls `PokemonCard`'s `onSelect` prop, which bubbles the clicked Pokémon up to `Pokedex`.
-5. `Pokedex` renders `PokemonModal` only when `selectedPokemon` is set. Clicking the overlay or the close button resets the state and hides the modal.
+1. `src/app/page.jsx` is a Server Component (and the page is revalidated every 24 h): `getPokemonList(100)` loads the list, then fetches the 100 details in parallel. Requests are cached by Next.js.
+2. `getPokemonList` trims each payload to the fields the UI renders — the full move list carries every game version and would bloat the page.
+3. `PokemonBrowser` is the only client component: it owns the search term and the selected Pokémon, filters the server-provided list in memory, and renders `PokemonModal` when a card is clicked.
+4. `PokemonCard` and `PokemonModal` are pure presentational components: no fetching, no state.
+5. `ThemeToggle` uses `next-themes` to flip the `dark` class on `<html>`; CSS variables in `globals.css` do the rest.
 
 ## API Reference
 
@@ -89,13 +88,17 @@ This project consumes the public **[PokeAPI v2](https://pokeapi.co/api/v2/)**. A
 |---|---|---|
 | `GET /pokemon?limit={n}&offset={o}` | `getPokemons()` | Pokémon list (id/reference only) |
 | `GET /pokemon/{id}` | `getPokemon()` | Full Pokémon details: sprite, id, name, types, height, weight, abilities, stats, moves |
-| `GET /type` | `getTypes()` | All Pokémon types (unused in the current UI) |
+| — | `getPokemonList()` | The 100 Pokémon the page needs, trimmed for the client |
 
 **Note:** the PokeAPI terms of service require you to acknowledge the API — the project already credits the author in the footer.
 
+## Deployment
+
+Because the page is rendered and cached on the server, the project needs a Node.js runtime: [Vercel](https://vercel.com) (free tier) or any Node host. `next build && next start` is enough; a static export (`output: 'export'`) would disable the server-side data cache.
+
 ## Built as a learning project
 
-This repo is a teaching exercise for React fundamentals: components and props, component state lifting (`onSelect` callback, search term in `PokemonList`), fetching with `useState`/`useEffect`, conditional rendering (`{selectedPokemon && <Modal/>}`), and theming with CSS custom properties (CSS variables) toggled by a `.dark` class for the dark/light switch — all styled with Tailwind CSS utilities.
+This repo is a teaching exercise: Server vs Client Components (`'use client'` boundary), server-side data fetching with `next: { revalidate }`, component state lifting (`PokemonBrowser`), conditional rendering, and theming with CSS custom properties. It started as a Vite + React app and was migrated to the App Router.
 
 ## License
 

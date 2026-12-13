@@ -1,22 +1,17 @@
-import PropTypes from 'prop-types'
+'use client'
+
 import { useState } from 'react'
 import PokemonCard from './PokemonCard'
+import PokemonModal from './PokemonModal'
 import SearchBar from './SearchBar'
-import { usePokemon } from '../hooks/usePokemon'
 
-export default function PokemonList({ count = 50, onSelect }) {
-  const { pokemons } = usePokemon(count)
-
+export default function PokemonBrowser({ pokemons }) {
   const [searchTerm, setSearchTerm] = useState('')
+  const [selectedPokemon, setSelectedPokemon] = useState(null)
 
   const filtered = pokemons.filter((p) =>
     p.name.toLowerCase().includes(searchTerm.toLowerCase()),
   )
-
-  function idFromUrl(url) {
-    const parts = url.split('/').filter(Boolean)
-    return Number(parts[parts.length - 1])
-  }
 
   return (
     <>
@@ -29,15 +24,17 @@ export default function PokemonList({ count = 50, onSelect }) {
           </p>
         ) : (
           filtered.map((p) => (
-            <PokemonCard key={p.name} id={idFromUrl(p.url)} onSelect={onSelect} />
+            <PokemonCard key={p.name} pokemon={p} onSelect={setSelectedPokemon} />
           ))
         )}
       </div>
+
+      {selectedPokemon && (
+        <PokemonModal
+          pokemon={selectedPokemon}
+          onClose={() => setSelectedPokemon(null)}
+        />
+      )}
     </>
   )
-}
-
-PokemonList.propTypes = {
-  count: PropTypes.number,
-  onSelect: PropTypes.func,
 }

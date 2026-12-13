@@ -1,22 +1,7 @@
-import PropTypes from 'prop-types'
-import { useEffect, useState } from 'react'
-import { getPokemon } from '../services/pokeApi'
 import { capitalize } from '../utils/capitalize'
 import { TYPE_COLORS } from '../data/types'
 
-export default function PokemonCard({ id, onSelect }) {
-  const [pokemon, setPokemon] = useState(null)
-  const [error, setError] = useState(null)
-
-  useEffect(() => {
-    getPokemon(id)
-      .then((data) => setPokemon(data))
-      .catch((err) => setError(err))
-  }, [id])
-
-  if (error) return <p>Error: {error.message}</p>
-  if (!pokemon) return <p>Loading...</p>
-
+export default function PokemonCard({ pokemon, onSelect }) {
   const primaryType = pokemon.types[0].type.name
   const sprite =
     pokemon.sprites.other['official-artwork'].front_default ||
@@ -31,10 +16,15 @@ export default function PokemonCard({ id, onSelect }) {
       <img
         src={sprite}
         alt={pokemon.name}
+        loading="lazy"
+        width="128"
+        height="128"
         className="mx-auto h-32 w-32 object-contain drop-shadow-[0_4px_8px_rgba(0,0,0,0.3)]"
       />
       <p className="mt-2 text-xs opacity-70"># {pokemon.id}</p>
-      <h2 className="my-1.5 text-xl font-bold capitalize">{capitalize(pokemon.name)}</h2>
+      <h2 className="my-1.5 text-xl font-bold capitalize">
+        {capitalize(pokemon.name)}
+      </h2>
       <p className="flex flex-wrap justify-center gap-1.5">
         {pokemon.types.map((t) => (
           <span
@@ -48,9 +38,4 @@ export default function PokemonCard({ id, onSelect }) {
       </p>
     </article>
   )
-}
-
-PokemonCard.propTypes = {
-  id: PropTypes.number.isRequired,
-  onSelect: PropTypes.func,
 }

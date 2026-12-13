@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types'
 import { capitalize } from '../utils/capitalize'
 import { TYPE_COLORS } from '../data/types'
 
@@ -109,23 +108,16 @@ export default function PokemonModal({ pokemon, onClose }) {
 
         <h3 className="mt-3 text-sm uppercase tracking-wider">Moves</h3>
         <div className="mt-2 flex max-h-[180px] w-full max-w-[340px] flex-wrap justify-center gap-1.5 overflow-y-auto">
-          {[...pokemon.moves]
-            .sort((a, b) => a.move.name.localeCompare(b.move.name))
-            .map((m) => (
-              <span
-                key={m.move.name}
-                className="rounded-full border border-(--card-color) bg-[color-mix(in_srgb,var(--card-color)_20%,transparent)] px-2.5 py-0.5 text-xs capitalize text-(--text)"
-              >
-                {m.move.name.replaceAll('-', ' ')}
-              </span>
-            ))}
+          {pokemon.moves.map((move) => (
+            <span
+              key={move}
+              className="rounded-full border border-(--card-color) bg-[color-mix(in_srgb,var(--card-color)_20%,transparent)] px-2.5 py-0.5 text-xs capitalize text-(--text)"
+            >
+              {move.replaceAll('-', ' ')}
+            </span>
+          ))}
         </div>
       </div>
     </div>
   )
-}
-
-PokemonModal.propTypes = {
-  pokemon: PropTypes.object.isRequired,
-  onClose: PropTypes.func.isRequired,
 }
