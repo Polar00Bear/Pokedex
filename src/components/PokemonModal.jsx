@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { capitalize } from '../utils/capitalize'
 import { TYPE_COLORS } from '../data/types'
 
@@ -16,12 +17,29 @@ export default function PokemonModal({ pokemon, onClose }) {
     pokemon.sprites.other['official-artwork'].front_default ||
     pokemon.sprites.front_default
 
+  useEffect(() => {
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') onClose()
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+    document.body.style.overflow = 'hidden'
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown)
+      document.body.style.overflow = ''
+    }
+  }, [onClose])
+
   return (
     <div
       className="fixed inset-0 z-100 flex items-center justify-center overflow-y-auto bg-black/60"
       onClick={onClose}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="pokemon-modal-title"
         className="card-gradient relative flex w-[90%] max-w-[440px] flex-col items-center gap-3 rounded-[20px] border-2 border-(--card-border) p-8 text-center shadow-[0_12px_40px_var(--modal-shade)]"
         style={{ '--card-color': TYPE_COLORS[primaryType] }}
         onClick={(e) => e.stopPropagation()}
@@ -29,7 +47,7 @@ export default function PokemonModal({ pokemon, onClose }) {
         <button
           className="absolute right-3 top-3 z-10 h-8 w-8 cursor-pointer rounded-full bg-black/35 text-xl leading-none text-white transition-colors duration-200 hover:bg-black/60"
           onClick={onClose}
-          aria-label="Close"
+          aria-label="Fermer la fiche"
         >
           ×
         </button>
@@ -42,7 +60,7 @@ export default function PokemonModal({ pokemon, onClose }) {
         <p className="text-sm opacity-80">
           # {String(pokemon.id).padStart(3, '0')}
         </p>
-        <h2 className="my-1 text-2xl font-bold capitalize">{capitalize(pokemon.name)}</h2>
+        <h2 id="pokemon-modal-title" className="my-1 text-2xl font-bold capitalize">{capitalize(pokemon.name)}</h2>
 
         <div className="flex flex-wrap justify-center gap-1.5">
           {pokemon.types.map((t) => (
