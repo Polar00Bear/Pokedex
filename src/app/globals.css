@@ -1,10 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Bangers&display=swap');
 @import 'tailwindcss';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-bangers: 'Bangers', 'system-ui', sans-serif;
+  --font-bangers: var(--font-bangers-google), 'system-ui', sans-serif;
 }
 
 :root {
@@ -60,12 +59,6 @@
 body {
   margin: 0;
   min-height: 100vh;
-}
-
-#root {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 2rem 1rem;
 }
 
 @utility card-gradient {

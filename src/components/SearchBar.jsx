@@ -1,5 +1,3 @@
-import PropTypes from 'prop-types'
-
 export default function SearchBar({ onSearch }) {
   return (
     <input
@@ -9,8 +7,4 @@ export default function SearchBar({ onSearch }) {
       onChange={(e) => onSearch(e.target.value)}
     />
   )
-}
-
-SearchBar.propTypes = {
-  onSearch: PropTypes.func.isRequired,
 }
