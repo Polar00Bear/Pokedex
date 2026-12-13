@@ -27,7 +27,7 @@ A small Pokédex built with React and Vite that lists the first 100 Pokémon, le
 
 ```bash
 # 1. Clone the repository
-git clone git@github.com:Anonymat-HS/Pokedex.git
+git clone git@github.com:Polar00Bear/Pokedex.git
 cd Pokedex
 
 # 2. Install dependencies
