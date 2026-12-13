@@ -1,0 +1,29 @@
+#!/bin/sh
+# Enforces the commit format documented in CONTRIBUTING.md.
+# Enable with: git config core.hooksPath .githooks
+
+message_file="$1"
+subject=$(head -n 1 "$message_file")
+pattern='^(feat|fix|refactor|perf|test|docs|style|ci|build|chore)(\([a-z0-9._-]+\))?: [a-z]'
+
+case "$subject" in
+Merge* | Revert* | 'fixup!'* | 'squash!'*) exit 0 ;;
+esac
+
+fail() {
+  printf '%s\n\n' "$1" >&2
+  printf 'Got: %s\n' "$subject" >&2
+  printf 'See CONTRIBUTING.md for the expected format.\n' >&2
+  exit 1
+}
+
+printf '%s' "$subject" | grep -Eq "$pattern" ||
+  fail 'Commit subject must match: type(scope): imperative subject in English'
+
+[ "${#subject}" -le 72 ] || fail 'Commit subject must be 72 characters maximum'
+
+case "$subject" in
+*.) fail 'Commit subject must not end with a period' ;;
+esac
+
+exit 0
