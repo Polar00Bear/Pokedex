@@ -7,6 +7,13 @@ export default defineConfig([
   globalIgnores(['.next/**', 'out/**', 'next-env.d.ts']),
   ...nextVitals,
   {
+    files: ['**/*.{js,jsx,ts,tsx}'],
+    rules: {
+      // PokeAPI images are already small static PNGs served from their CDN.
+      '@next/next/no-img-element': 'off',
+    },
+  },
+  {
     files: ['**/*.{js,jsx}'],
     languageOptions: {
       ecmaVersion: 'latest',
@@ -15,7 +22,6 @@ export default defineConfig([
     },
     rules: {
       ...js.configs.recommended.rules,
-      // PokeAPI images are already small static PNGs served from their CDN.
       '@next/next/no-img-element': 'off',
     },
   },

@@ -1,6 +1,10 @@
 'use client'
 
-export default function Error({ reset }) {
+export default function Error({
+  reset,
+}: {
+  reset: () => void
+}) {
   return (
     <section className="py-16 text-center">
       <h1 className="text-2xl font-bold">Impossible de charger le Pokédex</h1>

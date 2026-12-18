@@ -9,11 +9,16 @@ export default async function Home() {
 
   return (
     <section>
-      <header className="flex items-center justify-between gap-4">
-        <h1 className="font-bangers text-5xl leading-none tracking-[3px] [text-shadow:3px_3px_0_rgba(0,0,0,0.2)]">
-          <span className="text-(--poke-red)">Poké</span>
-          <span className="text-(--poke-dark)">dex</span>
-        </h1>
+      <header className="mb-2 flex items-center justify-between gap-4">
+        <div>
+          <h1 className="font-bangers text-5xl leading-none tracking-[3px] [text-shadow:3px_3px_0_rgba(0,0,0,0.2)]">
+            <span className="text-(--poke-red)">Poké</span>
+            <span className="text-(--poke-dark)">dex</span>
+          </h1>
+          <p className="mt-2 text-sm text-(--muted)">
+            Les 100 premiers Pokémon, en un coup d’œil.
+          </p>
+        </div>
 
         <ThemeToggle />
       </header>

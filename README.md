@@ -1,6 +1,6 @@
 # Pokédex — Next.js
 
-A small Pokédex built with Next.js (App Router) that lists the first 100 Pokémon, lets you search them by name, and shows a detailed profile when a card is clicked.
+A small Pokédex built with Next.js (App Router) and TypeScript that lists the first 100 Pokémon, lets you search them by name, and shows a detailed profile when a card is clicked.
 
 ## Features
 
@@ -55,27 +55,27 @@ Open http://localhost:3000 in the browser.
 src/
 ├── app/
 │   ├── globals.css        # Tailwind setup, theme variables (light/dark), custom utilities
-│   ├── layout.jsx         # Root layout: metadata, fonts, theme provider, page wrapper
-│   ├── page.jsx           # Server Component: fetches the 100 Pokémon, renders the shell
-│   └── error.jsx          # Error boundary with a retry button
+│   ├── layout.tsx         # Root layout: metadata, fonts, theme provider, page wrapper
+│   ├── page.tsx           # Server Component: fetches the 100 Pokémon, renders the shell
+│   └── error.tsx          # Error boundary with a retry button
 ├── components/
-│   ├── PokemonBrowser.jsx # Client component: search term, grid, selected Pokémon
-│   ├── PokemonCard.jsx    # Single card: sprite, id, name, type badges, click handler
-│   ├── PokemonModal.jsx   # Detailed profile shown above the grid
-│   ├── SearchBar.jsx      # Search input, reports its value on every change
-│   └── ThemeToggle.jsx    # Dark/light toggle button
+│   ├── PokemonBrowser.tsx # Client component: search term, grid, selected Pokémon
+│   ├── PokemonCard.tsx    # Single card: sprite, id, name, type badges, click handler
+│   ├── PokemonModal.tsx   # Detailed profile shown above the grid
+│   ├── SearchBar.tsx      # Search input, reports its value on every change
+│   └── ThemeToggle.tsx    # Dark/light toggle button
 ├── data/
-│   └── types.js           # Official type→color mapping (drives card/modal gradients & badges)
+│   └── types.ts           # Official type→color mapping (drives card/modal gradients & badges)
 ├── services/
-│   └── pokeApi.js         # All PokeAPI fetch helpers + cache policy
+│   └── pokeApi.ts         # All PokeAPI fetch helpers + cache policy
 └── utils/
-    ├── capitalize.js      # Capitalizes strings ("bulbasaur" → "Bulbasaur")
-    └── normalize.js       # Lowercases and strips accents for the search
+    ├── capitalize.ts      # Capitalizes strings ("bulbasaur" → "Bulbasaur")
+    └── normalize.ts       # Lowercases and strips accents for the search
 ```
 
 ## How the data flows
 
-1. `src/app/page.jsx` is a Server Component (and the page is revalidated every 24 h): `getPokemonList(100)` loads the list, then fetches the 100 details in parallel. Requests are cached by Next.js.
+1. `src/app/page.tsx` is a Server Component (and the page is revalidated every 24 h): `getPokemonList(100)` loads the list, then fetches the 100 details in parallel. Requests are cached by Next.js.
 2. `getPokemonList` trims each payload to the fields the UI renders — the full move list carries every game version and would bloat the page.
 3. `PokemonBrowser` is the only client component: it owns the search term and the selected Pokémon, filters the server-provided list in memory (name or number, accents ignored), and renders `PokemonModal` when a card is clicked or activated with the keyboard.
 4. `PokemonCard` and `PokemonModal` are pure presentational components: no fetching, no state.
@@ -83,7 +83,7 @@ src/
 
 ## API Reference
 
-This project consumes the public **[PokeAPI v2](https://pokeapi.co/api/v2/)**. All requests are wrapped in [`src/services/pokeApi.js`](./src/services/pokeApi.js):
+This project consumes the public **[PokeAPI v2](https://pokeapi.co/api/v2/)**. All requests are wrapped in [`src/services/pokeApi.ts`](./src/services/pokeApi.ts):
 
 | Endpoint | Helper | Used for |
 |---|---|---|
@@ -99,7 +99,7 @@ Because the page is rendered and cached on the server, the project needs a Node.
 
 ## Built as a learning project
 
-This repo is a teaching exercise: Server vs Client Components (`'use client'` boundary), server-side data fetching with `next: { revalidate }`, component state lifting (`PokemonBrowser`), conditional rendering, and theming with CSS custom properties. It started as a Vite + React app and was migrated to the App Router.
+This repo is a teaching exercise: Server vs Client Components (`'use client'` boundary), server-side data fetching with `next: { revalidate }`, component state lifting (`PokemonBrowser`), conditional rendering, and theming with CSS custom properties. It started as a Vite + React app and was migrated to the App Router (TypeScript).
 
 ## License
 
