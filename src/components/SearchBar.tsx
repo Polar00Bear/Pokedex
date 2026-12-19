@@ -1,6 +1,13 @@
 'use client'
 
-export default function SearchBar({ value, onSearch, resultCount, total }) {
+type SearchBarProps = {
+  value: string
+  onSearch: (value: string) => void
+  resultCount: number
+  total: number
+}
+
+export default function SearchBar({ value, onSearch, resultCount, total }: SearchBarProps) {
   return (
     <div className="sticky top-0 z-20 -mx-4 mb-6 bg-[color-mix(in_srgb,var(--bg)_88%,transparent)] px-4 py-3 backdrop-blur-md">
       <div className="relative max-w-[420px]">
@@ -44,7 +51,9 @@ export default function SearchBar({ value, onSearch, resultCount, total }) {
         aria-live="polite"
         className="mt-2 text-xs uppercase tracking-wider text-(--muted)"
       >
-        {value ? `${resultCount} sur ${total} Pokémon` : `${total} Pokémon`}
+        {value
+          ? `${resultCount} résultat${resultCount > 1 ? 's' : ''} sur ${total} Pokémon`
+          : `${total} Pokémon`}
       </p>
     </div>
   )

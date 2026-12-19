@@ -5,17 +5,24 @@ import PokemonCard from './PokemonCard'
 import PokemonModal from './PokemonModal'
 import SearchBar from './SearchBar'
 import { normalize } from '../utils/normalize'
+import type { Pokemon } from '../services/pokeApi'
 
-export default function PokemonBrowser({ pokemons }) {
+type PokemonBrowserProps = {
+  pokemons: Pokemon[]
+}
+
+export default function PokemonBrowser({ pokemons }: PokemonBrowserProps) {
   const [searchTerm, setSearchTerm] = useState('')
-  const [selectedPokemon, setSelectedPokemon] = useState(null)
+  const [selectedPokemon, setSelectedPokemon] = useState<Pokemon | null>(null)
 
-  const query = normalize(searchTerm.trim().replace(/^#/, ''))
+  const raw = searchTerm.trim().replace(/^#/, '').trim()
+  const query = normalize(raw)
+  const numeric = /^\d+$/.test(raw) ? String(Number(raw)) : null
   const filtered = query
-    ? pokemons.filter(
-        (p) =>
-          String(p.id) === query || normalize(p.name).includes(query),
-      )
+    ? pokemons.filter((p) => {
+        if (numeric && String(p.id) === numeric) return true
+        return normalize(p.name).includes(query)
+      })
     : pokemons
 
   return (
@@ -46,7 +53,7 @@ export default function PokemonBrowser({ pokemons }) {
           </div>
         ) : (
           filtered.map((p) => (
-            <PokemonCard key={p.name} pokemon={p} onSelect={setSelectedPokemon} />
+            <PokemonCard key={p.id} pokemon={p} onSelect={setSelectedPokemon} />
           ))
         )}
       </div>
