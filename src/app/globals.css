@@ -61,6 +61,14 @@ body {
   min-height: 100vh;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  :root * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
 @utility card-gradient {
   background: linear-gradient(
     145deg,

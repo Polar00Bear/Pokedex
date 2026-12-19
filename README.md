@@ -6,7 +6,7 @@ A small Pokédex built with Next.js (App Router) that lists the first 100 Pokém
 
 - **Server-rendered Pokémon grid** — the first 100 Pokémon are fetched and rendered on the server, then cached for a day (ISR). The browser receives a complete HTML page instead of firing 101 API requests.
 - **Responsive grid** — cards adapt automatically to the screen width (no media queries needed).
-- **Live search bar** — filter the grid by name as you type, with instant in-memory filtering (no extra API calls) and an "empty state" message when nothing matches.
+- **Live search bar** — filter by name or by number (`25`, `#025`), accent- and case-insensitive, with a live result count, a clear button and the `Escape` shortcut. The bar stays visible while you scroll.
 - **Type-based colors** — each card background is a gradient built from the Pokémon's primary type (fire, water, grass, poison, electric, and all official types), reused for the modal and for tinted ability/move badges.
 - **Hover effects** — cards lift up with a subtle shadow, a glowing type-colored border, and a diagonal "shine" sweep.
 - **Detailed modal view** — click any card to open a profile with the **high-resolution official artwork**, id, name, type badges, **height** and **weight** (converted from decimeters/hectograms to meters/kilograms), **abilities**, full **combat stats** (HP, Attack, Defense, Sp. Atk, Sp. Def, Speed) shown as color-coded glowing bars, and the complete sorted list of **moves**.
@@ -69,14 +69,15 @@ src/
 ├── services/
 │   └── pokeApi.js         # All PokeAPI fetch helpers + cache policy
 └── utils/
-    └── capitalize.js      # Capitalizes strings ("bulbasaur" → "Bulbasaur")
+    ├── capitalize.js      # Capitalizes strings ("bulbasaur" → "Bulbasaur")
+    └── normalize.js       # Lowercases and strips accents for the search
 ```
 
 ## How the data flows
 
 1. `src/app/page.jsx` is a Server Component (and the page is revalidated every 24 h): `getPokemonList(100)` loads the list, then fetches the 100 details in parallel. Requests are cached by Next.js.
 2. `getPokemonList` trims each payload to the fields the UI renders — the full move list carries every game version and would bloat the page.
-3. `PokemonBrowser` is the only client component: it owns the search term and the selected Pokémon, filters the server-provided list in memory, and renders `PokemonModal` when a card is clicked.
+3. `PokemonBrowser` is the only client component: it owns the search term and the selected Pokémon, filters the server-provided list in memory (name or number, accents ignored), and renders `PokemonModal` when a card is clicked or activated with the keyboard.
 4. `PokemonCard` and `PokemonModal` are pure presentational components: no fetching, no state.
 5. `ThemeToggle` uses `next-themes` to flip the `dark` class on `<html>`; CSS variables in `globals.css` do the rest.
 
